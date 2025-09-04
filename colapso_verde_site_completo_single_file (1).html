@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Colapso Verde – Impactos do Consumismo</title>
+<style>
+  /* =============================
+     Design System / Variáveis
+  ============================== */
+  :root {
+    --bg: #080a0c;
+    --panel: #0e1116;
+    --panel-2: #10151c;
+    --text: #e5eef4;
+    --muted: #a7b3bd;
+    --brand: #22c55e;
+    --brand-2: #86efac;
+    --danger: #ef4444;Z
+    --warning: #f59e0b;
+    --ok: #10b981;
+    --shadow: 0 20px 60px rgba(0,0,0,.45);
+    --radius: 18px;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }   
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(34,197,94,.25), transparent),
+                radial-gradient(900px 500px at 110% 110%, rgba(134,239,172,.2), transparent),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Utilitários */
+  .container { width: min(1100px, 92%); margin: 0 auto; }
+  .hidden { display: none !important; }
+  .btn {
+    --padx: 1.1rem;
+    background: linear-gradient(180deg, var(--brand), #16a34a);
+    color: #09100b;
+    border: none;
+    padding: .9rem var(--padx);
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(34,197,94,.35);
+    transition: transform .18s var(--ease), box-shadow .18s var(--ease), filter .18s var(--ease);
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.03); }
+  .btn:active { transform: translateY(0); box-shadow: 0 6px 14px rgba(34,197,94,.25); }
+  .btn.outline {
+    background: transparent; color: var(--brand);
+    border: 2px solid color-mix(in srgb, var(--brand) 60%, #fff 0%);
+    box-shadow: none;
+  }
+
+  .card {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 75%, #1a1f26 25%), var(--panel-2));
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,.06);
+  }
+
+  .title { font-size: clamp(1.4rem, 2.2vw + .6rem, 2.2rem); letter-spacing: .3px; }
+  .muted { color: var(--muted); }
+
+  /* =============================
+     Tela 0 – Entrada (Splash)
+  ============================== */
+  #entrada {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero {
+    display: grid; gap: 1.1rem; text-align: center;
+    padding: 2rem; border-radius: calc(var(--radius) + 8px);
+    background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.07);
+    box-shadow: var(--shadow);
+    width: min(900px, 92%);
+    z-index: 2;
+  }
+  .hero h1 { font-size: clamp(2rem, 4.5vw + .8rem, 3.6rem); margin: 0; }
+  .hero p { font-size: clamp(1rem, 1.2vw + .6rem, 1.2rem); color: var(--muted); margin: .4rem 0 1rem; }
+  .hero .cta { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+
+  /* fundo animado */
+  .orb, .orb2, .grid { position: absolute; inset: 0; pointer-events: none; }
+  .orb {
+    background: radial-gradient(600px 420px at 10% 20%, rgba(34,197,94,.38), transparent),
+                radial-gradient(700px 420px at 90% 80%, rgba(134,239,172,.28), transparent);
+    filter: blur(10px);
+    animation: float 12s var(--ease) infinite alternate;
+  }
+  .orb2 {
+    background: radial-gradient(520px 380px at 80% 10%, rgba(34,197,94,.22), transparent),
+                radial-gradient(420px 300px at 20% 90%, rgba(134,239,172,.18), transparent);
+    filter: blur(14px);
+    mix-blend-mode: screen; opacity: .8;
+    animation: float2 16s var(--ease) infinite alternate;
+  }
+  .grid::before {
+    content: ""; position: absolute; inset: -200% -200% 0 -200%;
+    background:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0/ 90px 90px,
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0/ 90px 90px;
+    transform: perspective(800px) rotateX(60deg) translateY(30%);
+    mask-image: radial-gradient(60% 40% at 50% 0%, #000 50%, transparent 80%);
+    opacity: .35;
+  }
+  @keyframes float { to { transform: translate3d(0, -20px, 0) scale(1.02); } }
+  @keyframes float2 { to { transform: translate3d(0, 20px, 0) scale(1.01); } }
+
+  /* =============================
+     Tela 1 – Autenticação
+  ============================== */
+  #auth {
+    min-height: 100dvh; display: none; place-items: center;
+    padding: 3rem 0; position: relative;
+    background: radial-gradient(900px 600px at 50% -10%, rgba(34,197,94,.2), transparent) , var(--bg);
+  }
+  .auth-wrap { width: min(1000px, 94%); display: grid; gap: 1.4rem; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .tabs button { padding: .9rem 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.06); background: #0f1319; color: var(--muted); font-weight: 700; cursor: pointer; transition: all .2s var(--ease); }
+  .tabs button.active { background: linear-gradient(180deg,#121923,#0d1218); color: var(--text); border-color: rgba(255,255,255,.12); }
+
+  .auth-panels { display: grid; gap: 1rem; grid-template-columns: 1.2fr .8fr; align-items: start; }
+  .form-panel { padding: 1.4rem; border-radius: var(--radius); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border: 1px solid rgba(255,255,255,.06); box-shadow: var(--shadow); }
+  .side-panel { padding: 1.4rem; border-radius: var(--radius); background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0)); border: 1px solid rgba(255,255,255,.06); box-shadow: var(--shadow); }
+
+  form { display: grid; gap: .9rem; }
+  .row { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr; }
+  .row-3 { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: grid; gap: .4rem; }
+  label { font-weight: 700; color: #d3dee7; font-size: .95rem; }
+  input, select, textarea {
+    width: 100%;
+    background: #0b0f14;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    padding: .85rem .9rem;
+    outline: none;
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 6px rgba(34,197,94,.12); }
+
+  .form-footer { display: flex; gap: .8rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .help { font-size: .92rem; color: var(--muted); }
+  .error { color: var(--danger); font-weight: 700; font-size: .95rem; }
+  .success { color: var(--ok); font-weight: 700; font-size: .95rem; }
+
+  .badge { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .7rem; border-radius: 999px; background: #0c1117; border: 1px solid rgba(255,255,255,.08); color: var(--muted); font-weight: 700; font-size: .85rem; }
+
+  /* =============================
+     Tela 2 – Aplicação (pós login)
+  ============================== */
+  #app { min-height: 100dvh; display: none; }
+
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(180deg, rgba(16,20,26,.92), rgba(16,20,26,.85));
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 0; }
+  .brand { display: flex; align-items: center; gap: .7rem; font-weight: 800; letter-spacing: .3px; }
+  .brand .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #16a34a); box-shadow: 0 6px 18px rgba(34,197,94,.4); border: 1px solid rgba(255,255,255,.25); }
+  nav a { color: var(--muted); text-decoration: none; padding: .6rem .8rem; border-radius: 10px; transition: color .2s var(--ease), background .2s var(--ease); font-weight: 700; }
+  nav a:hover, nav a.active { color: var(--text); background: rgba(255,255,255,.06); }
+  .user { display: flex; align-items: center; gap: .6rem; }
+  .user .hi { color: var(--muted); font-weight: 700; }
+
+  main { padding: 2rem 0 3rem; }
+  section.page { padding: 1rem 0 2rem; display: grid; gap: 1rem; }
+
+  /* Cards e seções principais */
+  .grid-3 { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+  .grid-1 { display: grid; gap: 1rem; }
+
+  .image-ph {
+    height: 200px; border-radius: 14px; border: 2px dashed rgba(134,239,172,.5);
+    display: grid; place-items: center; color: var(--brand-2); font-weight: 800; letter-spacing: .3px;
+    background: #0c1116;
+  }
+
+  .kpi { display: grid; gap: .4rem; }
+  .kpi .label { color: var(--muted); font-weight: 700; font-size: .9rem; }
+  .kpi .value { font-weight: 900; font-size: 1.6rem; }
+  .kpi .trend { font-weight: 800; font-size: .95rem; }
+
+  /* Mascote assistente (com papagaio) */
+.assistant {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: grid;
+  gap: .6rem;
+  justify-items: end;
+}
+
+.assistant .bubble {
+  background: #0f151c;
+  border: 1px solid rgba(255,255,255,.08);
+  padding: .7rem .9rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  max-width: 260px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .95rem;
+  animation: pop .25s var(--ease);
+}
+
+.assistant .char {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: url('imagens/papagaio.png') no-repeat center/cover;
+  border: 2px solid rgba(255,255,255,.18);
+  box-shadow: 0 10px 28px rgba(34,197,94,.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.assistant .char::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, rgba(0,0,0,.25)),
+              radial-gradient(60% 60% at 30% 30%, rgba(255,255,255,.35), transparent);
+  mix-blend-mode: overlay;
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.03); }
+}
+
+@keyframes pop {
+  from { transform: scale(.96); opacity: .7; }
+}
+
+
+  footer.site { border-top: 1px solid rgba(255,255,255,.08); padding: 1.2rem 0; color: var(--muted); text-align: center; background: #0e141b; }
+
+  /* Responsividade */
+  @media (max-width: 980px) {
+    .auth-panels { grid-template-columns: 1fr; }
+    .row, .row-3 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================================
+     Tela 0 – Entrada (Splash)
+================================== -->
+<section id="entrada" aria-labelledby="entrada-title">
+  <div class="orb"></div>
+  <div class="orb2"></div>
+  <div class="grid"></div>
+
+  <div class="hero container card" role="dialog" aria-modal="true">
+    <h1 id="entrada-title">Colapso Verde</h1>
+    <p>
+      Este site, criado por sete alunos do Colégio João Paulo I (JPI), faz parte de um trabalho escolar e tem caráter informativo e educativo, abordando os impactos do consumismo no meio ambiente e incentivando hábitos mais conscientes.
+    </p>
+    <div class="cta">
+      <button class="btn" id="btn-entrar">Continuar</button>
+      <button class="btn outline" id="btn-sobre">Saiba mais</button>
+
+<script>
+  document.getElementById("btn-sobre").addEventListener("click", function() {
+    window.location.href = "index.html"; // abre o arquivo inder.html
+  });
+</script>
+
+    </div>
+    <span class="badge" aria-live="polite">Acesso livre • Conta opcional</span>
+  </div>
+</section>
+
+<!-- =================================
+     Tela 1 – Autenticação
+================================== -->
+<section id="auth" aria-labelledby="auth-title">
+  <div class="container auth-wrap">
+    <div class="tabs" role="tablist" aria-label="Alternar entre cadastro e login">
+      <button id="tab-cadastro" class="active" role="tab" aria-selected="true" aria-controls="panel-cadastro">Cadastro</button>
+      <button id="tab-login" role="tab" aria-selected="false" aria-controls="panel-login">Login</button>
+    </div>
+
+    <div class="auth-panels">
+      <!-- Painel de formulário -->
+      <div class="form-panel" id="panel-cadastro" role="tabpanel" aria-labelledby="tab-cadastro">
+        <h2 class="title">Criar conta</h2>
+        <p class="muted">Preencha seus dados para participar e salvar preferências.</p>
+
+        <form id="form-cadastro" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="nome">Nome completo</label>
+              <input id="nome" name="nome" autocomplete="name" required placeholder="Ex.: Ana Silva" />
+            </div>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="email@exemplo.com" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label for="idade">Idade</label>
+              <input id="idade" name="idade" type="number" min="1" max="120" required placeholder="18" />
+            </div>
+            <div class="field">
+              <label for="cidade">Cidade</label>
+              <input id="cidade" name="cidade" placeholder="Ex.: São Paulo" />
+            </div>
+            <div class="field">
+              <label for="estado">Estado</label>
+              <select id="estado" name="estado">
+                <option value="" selected>Selecione</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option>
+                <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
+                <option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option>
+                <option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                <option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option>
+                <option>SE</option><option>TO</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="senha">Senha</label>
+              <input id="senha" name="senha" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+            </div>
+            <div class="field">
+              <label for="confirma">Confirmar senha</label>
+              <input id="confirma" name="confirma" type="password" required minlength="6" placeholder="Repita a senha" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <input type="checkbox" id="termos" required /> Concordo com os termos de uso
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <div>
+              <button type="submit" class="btn">Cadastrar</button>
+              <button type="button" class="btn outline" id="ir-login">Já tenho conta</button>
+            </div>
+            <span id="cadastro-msg" class="help" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-panel hidden" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <h2 class="title">Entrar</h2>
+        <p class="muted">Acesse com seu e-mail e senha cadastrados.</p>
+
+        <form id="form-login" novalidate>
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" name="login-email" type="email" autocomplete="email" required placeholder="email@exemplo.com" />
+          </div>
+          <div class="field">
+            <label for="login-senha">Senha</label>
+            <input id="login-senha" name="login-senha" type="password" required minlength="6" placeholder="Sua senha" />
+          </div>
+
+          <div class="form-footer">
+            <div>
+              <button type="submit" class="btn">Entrar</button>
+              <button type="button" class="btn outline" id="ir-cadastro">Criar conta</button>
+            </div>
+            <span id="login-msg" class="help" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Painel lateral com resumo/benefícios -->
+      <aside class="side-panel" aria-label="Resumo do projeto">
+        <h3 class="title">Sobre o projeto</h3>
+        <p class="muted">O Colapso Verde apresenta os principais impactos do consumismo no meio ambiente e aponta soluções práticas. Crie uma conta para salvar preferências e acompanhar indicadores simulados.</p>
+        <ul class="muted">
+          <li>• Conteúdo visual e leve.</li>
+          <li>• Indicadores de impacto (estimativas).</li>
+          <li>• Boas práticas para o dia a dia.</li>
+        </ul>
+        <div style="height:12px"></div>
+        <div class="grid-2">
+          <div class="card kpi">
+            <span class="label">Emissões evitadas</span>
+            <span class="value" id="kpi1">0,0 t CO₂</span>
+            <span class="trend muted">meta pessoal</span>
+          </div>
+          <div class="card kpi">
+            <span class="label">Água economizada</span>
+            <span class="value" id="kpi2">0 L</span>
+            <span class="trend muted">meta pessoal</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =================================
+     Tela 2 – Aplicação (pós login)
+================================== -->
+<div id="app">
+  <header class="site">
+    <div class="container nav">
+      <div class="brand"><div class="logo" aria-hidden="true"></div> Colapso Verde</div>
+      <nav aria-label="Navegação principal">
+        <a href="#impactos" class="active">Impactos</a>
+        <a href="#consequencias">Consequências</a>
+        <a href="#solucoes">Soluções</a>
+        <a href="#sobre">Sobre nós</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="user">
+        <span class="hi" id="saudacao">Bem-vindo</span>
+        <button class="btn outline" id="btn-sair" title="Sair da conta">Sair</button>
+      </div>
+    </div>
+  </header>
+
+ <main class="container">
+  <!-- Impactos -->
+  <section id="impactos" class="page">
+    <h2 class="title">Impactos do Consumismo</h2>
+    <p class="muted">Cada produto demanda energia, água e matérias-primas. O consumo excessivo intensifica o desmatamento, a poluição e a perda de biodiversidade.</p>
+    
+    <div class="grid-3">
+      <article class="card">
+        <h3>Emissões e Clima</h3>
+        <p>Transporte, produção e descarte liberam gases de efeito estufa. Preferir itens duráveis e logística eficiente reduz emissões.</p>
+        <img src="imagens/Emissão de gases.png" alt="Gráfico sobre emissões e clima" class="image-ph">
+      </article>
+
+      <article class="card">
+        <h3>Recursos Hídricos</h3>
+        <p>A cadeia de produção usa grandes volumes de água. Diminuir desperdício e optar por reuso ajuda a aliviar a pressão hídrica.</p>
+        <img src="imagens/agua.jpg" alt="Imagem ilustrativa de recursos hídricos" class="image-ph">
+      </article>
+
+      <article class="card">
+        <h3>Resíduos Sólidos</h3>
+        <p>Embalagens e eletrônicos geram resíduos difíceis de tratar. Reparo, reciclagem e economia circular reduzem o impacto.</p>
+        <img src="imagens/Resíduos sólidos .png" alt="Diagrama ilustrativo sobre resíduos sólidos" class="image-ph">
+      </article>
+    </div>
+  </section>
+</main>
+
+
+    <!-- Consequências Globais -->
+<section id="consequencias" class="page">
+  <h2 class="title">Consequências Globais</h2>
+  <div class="grid-2">
+    <article class="card">
+      <h3>Biodiversidade</h3>
+      <p>Fragmentação de habitats, sobrepesca e poluição ameaçam espécies e serviços ecossistêmicos essenciais.</p>
+      <img src="imagens/biodiversidade1.jpg" alt="Mapa ou foto ilustrativa sobre biodiversidade" class="image-ph">
+    </article>
+
+    <article class="card">
+      <h3>Saúde e Cidades</h3>
+      <p>Poluentes atmosféricos e microplásticos afetam a saúde. Planejamento urbano sustentável melhora qualidade de vida.</p>
+      <img src="imagens/saude-cidade1.jp.webp" alt="Gráfico ou foto ilustrativa sobre saúde e cidades" class="image-ph">
+    </article>
+  </div>
+</section>
+
+
+   <!-- Soluções (grid + dicas) -->
+<section id="solucoes" class="page">
+  <h2 class="title">Soluções e Boas Práticas</h2>
+  <p class="muted">Mudanças graduais em escolhas de consumo geram ganhos coletivos. Priorize reduzir, reutilizar e reciclar — e quando possível, recusar.</p>
+  
+  <div class="grid-3">
+    <article class="card">
+      <h3>Reduzir</h3>
+      <p>Compre menos e melhor. Avalie vida útil, reparabilidade e impacto ambiental antes da compra.</p>
+      <img src="imagens/checklista.png" alt="Checklist de decisão de compra" class="image-ph">
+    </article>
+
+    <article class="card">
+      <h3>Reutilizar</h3>
+      <p>Extenda a vida dos produtos com conserto, doação, trocas e aluguel compartilhado.</p>
+      <img src="imagens/Ideias de reuso.webp" alt="Ideias de reuso e reaproveitamento" class="image-ph">
+    </article>
+
+    <article class="card">
+      <h3>Reciclar</h3>
+      <p>Separe corretamente e conheça os pontos de coleta. Prefira embalagens recicláveis e retornáveis.</p>
+      <img src="imagens/reciclar.png" alt="Fluxo de reciclagem ilustrado" class="image-ph">
+    </article>
+  </div>
+
+  <div class="grid-2">
+    <article class="card">
+      <h3>Compras Conscientes</h3>
+      <ul class="muted">
+        <li>• Priorize itens duráveis e de origem responsável.</li>
+        <li>• Evite compras por impulso. Use uma lista.</li>
+        <li>• Valorize cadeias curtas e produtores locais.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h3>Energia e Transporte</h3>
+      <ul class="muted">
+        <li>• Adote eficiência energética em casa.</li>
+        <li>• Prefira mobilidade ativa ou coletiva.</li>
+        <li>• Compense emissões quando possível.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+
+    <!-- Sobre nós -->
+    <section id="sobre" class="page">
+      <h2 class="title">Sobre nós</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Missão</h3>
+          <p>Informar e inspirar escolhas de consumo com menor impacto ambiental por meio de conteúdo claro e interativo.</p>
+        </article>
+        <article class="card">
+          <h3>Visão</h3>
+          <p>Ser uma referência de educação ambiental acessível, promovendo hábitos sustentáveis em escala.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contato -->
+    <section id="contato" class="page">
+      <h2 class="title">Contato</h2>
+      <div class="grid-2">
+        <form class="card" id="form-contato" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="c-nome">Nome</label>
+              <input id="c-nome" required placeholder="Seu nome" />
+            </div>
+            <div class="field">
+              <label for="c-email">E-mail</label>
+              <input id="c-email" type="email" required placeholder="voce@exemplo.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-assunto">Assunto</label>
+            <input id="c-assunto" required placeholder="Assunto da mensagem" />
+          </div>
+          <div class="field">
+            <label for="c-msg">Mensagem</label>
+            <textarea id="c-msg" rows="5" required placeholder="Escreva sua mensagem"></textarea>
+          </div>
+          <div class="form-footer">
+            <button class="btn" type="submit">Enviar</button>
+            <span id="contato-msg" class="help"></span>
+          </div>
+        </form>
+
+      <aside class="card">
+  <h3>Atendimento</h3>
+  <p class="muted">Fale com nossa equipe para parcerias, dúvidas e sugestões.</p>
+  <ul class="muted">
+    <li>• E-mail: contato@colapsoverde.org</li>
+    <li>• Horário: 09h–18h (seg–sex)</li>
+  </ul>
+  <img src="imagens/Foto mapa.jpg" alt="Mapa de localização" style="margin-top:.8rem; border-radius:12px; width:100%;">
+</aside>
+
+
+  <footer class="site">
+    <div class="container">
+      © 2025 Colapso Verde — Educação ambiental aberta.
+    </div>
+  </footer>
+
+  <!-- Assistente (sem emojis) -->
+  <div class="assistant" aria-live="polite">
+    <div class="bubble" id="assistant-bubble">Navegue pelos tópicos para entender impactos e soluções.</div>
+    <div class="char" id="assistant-char" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- =================================
+     Scripts
+================================== -->
+<script>
+  // Util: seletores
+  const $ = (q, sc=document) => sc.querySelector(q);
+  const $$ = (q, sc=document) => Array.from(sc.querySelectorAll(q));
+
+  // Navegação de telas
+  const telaEntrada = $('#entrada');
+  const telaAuth = $('#auth');
+  const telaApp = $('#app');
+  const btnEntrar = $('#btn-entrar');
+  const btnSobre = $('#btn-sobre');
+
+  btnEntrar.addEventListener('click', () => {
+    telaEntrada.style.display = 'none';
+    telaAuth.style.display = 'grid';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  btnSobre.addEventListener('click', () => {
+    const hero = $('.hero');
+    hero.style.transform = 'scale(1.01)';
+    setTimeout(() => hero.style.transform = '', 180);
+  });
+
+  // Abas auth
+  const tabCadastro = $('#tab-cadastro');
+  const tabLogin = $('#tab-login');
+  const panelCadastro = $('#panel-cadastro');
+  const panelLogin = $('#panel-login');
+  const irLogin = $('#ir-login');
+  const irCadastro = $('#ir-cadastro');
+
+  function ativaTab(tipo) {
+    const cadastroAtivo = tipo === 'cadastro';
+    tabCadastro.classList.toggle('active', cadastroAtivo);
+    tabCadastro.setAttribute('aria-selected', cadastroAtivo);
+    panelCadastro.classList.toggle('hidden', !cadastroAtivo);
+
+    tabLogin.classList.toggle('active', !cadastroAtivo);
+    tabLogin.setAttribute('aria-selected', !cadastroAtivo);
+    panelLogin.classList.toggle('hidden', cadastroAtivo);
+  }
+
+  tabCadastro.addEventListener('click', () => ativaTab('cadastro'));
+  tabLogin.addEventListener('click', () => ativaTab('login'));
+  irLogin?.addEventListener('click', () => ativaTab('login'));
+  irCadastro?.addEventListener('click', () => ativaTab('cadastro'));
+
+  // Mock de "banco" usando localStorage (apenas demonstração)
+  const DB_KEY = 'cv_users_v1';
+  const readUsers = () => JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+  const writeUsers = (arr) => localStorage.setItem(DB_KEY, JSON.stringify(arr));
+
+  // Cadastro
+  const fCadastro = $('#form-cadastro');
+  const msgCadastro = $('#cadastro-msg');
+  fCadastro.addEventListener('submit', (e) => {
+    e.preventDefault();
+    msgCadastro.className = 'help';
+    msgCadastro.textContent = '';
+
+    const nome = $('#nome').value.trim();
+    const email = $('#email').value.trim().toLowerCase();
+    const idade = parseInt($('#idade').value, 10);
+    const cidade = $('#cidade').value.trim();
+    const estado = $('#estado').value;
+    const senha = $('#senha').value;
+    const confirma = $('#confirma').value;
+    const termos = $('#termos').checked;
+
+    // validações simples
+    if (!termos) return (msgCadastro.textContent = 'Você precisa aceitar os termos.');
+    if (!nome || !email || !idade || !senha || !confirma) return (msgCadastro.textContent = 'Preencha todos os campos obrigatórios.');
+    if (senha.length < 6) return (msgCadastro.textContent = 'A senha deve ter pelo menos 6 caracteres.');
+    if (senha !== confirma) return (msgCadastro.textContent = 'As senhas não coincidem.');
+    if (idade < 1 || idade > 120) return (msgCadastro.textContent = 'Informe uma idade válida.');
+
+    const users = readUsers();
+    if (users.some(u => u.email === email)) {
+      msgCadastro.textContent = 'Já existe uma conta com este e-mail.';
+      return;
+    }
+
+    users.push({ nome, email, idade, cidade, estado, senha });
+    writeUsers(users);
+    msgCadastro.className = 'success';
+    msgCadastro.textContent = 'Cadastro realizado. Você já pode entrar.';
+    ativaTab('login');
+    $('#login-email').value = email;
+  });
+
+  // Login
+  const fLogin = $('#form-login');
+  const msgLogin = $('#login-msg');
+  fLogin.addEventListener('submit', (e) => {
+    e.preventDefault();
+    msgLogin.className = 'help';
+    msgLogin.textContent = '';
+
+    const email = $('#login-email').value.trim().toLowerCase();
+    const senha = $('#login-senha').value;
+
+    const users = readUsers();
+    const user = users.find(u => u.email === email && u.senha === senha);
+    if (!user) { msgLogin.textContent = 'Credenciais inválidas.'; return; }
+
+    // salva sessão
+    localStorage.setItem('cv_session', JSON.stringify({ email: user.email, nome: user.nome }));
+
+    // entra no app
+    telaAuth.style.display = 'none';
+    telaApp.style.display = 'block';
+    $('#saudacao').textContent = `Olá, ${user.nome.split(' ')[0]}`;
+    window.scrollTo({top:0, behavior:'smooth'});
+    setActiveLink();
+  });
+
+  // Sair
+  $('#btn-sair').addEventListener('click', () => {
+    localStorage.removeItem('cv_session');
+    telaApp.style.display = 'none';
+    telaEntrada.style.display = 'grid';
+    window.location.hash = '';
+  });
+
+  // Roteamento simples por hash (para navegação do header)
+  function setActiveLink() {
+    const hash = window.location.hash || '#impactos';
+    $$('#app nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
+    const el = $(hash);
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+  window.addEventListener('hashchange', setActiveLink);
+
+  // Assistente com mensagens cíclicas
+  const frases = [
+    'Navegue pelos tópicos para entender impactos e soluções.',
+    'Reduzir, reutilizar e reciclar: comece pelo que for mais fácil hoje.',
+    'Preferir produtos duráveis diminui resíduos e emissões.',
+    'Conheça os pontos de coleta da sua cidade.'
+  ];
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % frases.length;
+    $('#assistant-bubble').textContent = frases[idx];
+  }, 4500);
+
+  // KPIs simulados (animação sutil na tela de auth)
+  const k1 = $('#kpi1');
+  const k2 = $('#kpi2');
+  let v1 = 0, v2 = 0;
+  const kint = setInterval(() => {
+    if (telaAuth.style.display === 'none') { clearInterval(kint); return; }
+    v1 = Math.min(2.4, +(v1 + 0.1).toFixed(1));
+    v2 = Math.min(750, v2 + 25);
+    k1.textContent = `${v1.toFixed(1)} t CO₂`;
+    k2.textContent = `${v2} L`;
+  }, 800);
+
+  // Form de contato (simulação)
+  $('#form-contato').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = $('#c-nome').value && $('#c-email').value && $('#c-assunto').value && $('#c-msg').value;
+    $('#contato-msg').textContent = ok ? 'Mensagem enviada. Obrigado pelo contato.' : 'Preencha todos os campos.';
+    if (ok) e.target.reset();
+  });
+
+  // Se já há sessão, pula auth
+  (function init() {
+    const sess = localStorage.getItem('cv_session');
+    if (sess) {
+      telaEntrada.style.display = 'none';
+      telaAuth.style.display = 'none';
+      telaApp.style.display = 'block';
+      const user = JSON.parse(sess);
+      $('#saudacao').textContent = `Olá, ${user.nome.split(' ')[0]}`;
+      setActiveLink();
+    }
+  })();
+</script>
+
+</body>
+</html>
